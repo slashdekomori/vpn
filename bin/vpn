@@ -75,6 +75,22 @@ check_warmup() {
 
 logs() { journalctl -u "$SVC" --no-pager -o cat -n "${1:-25}" --since "-2min"; }
 
+check_config() {
+    local out
+    if out=$(sing-box check -C "$CONF_DIR" 2>&1); then return 0; fi
+
+    # /etc/sing-box/config.json is often root:sing-box 0640, unreadable by $USER.
+    if [[ ! -r "$CONF_DIR/config.json" ]]; then
+        if out=$(sudo -n /usr/bin/sing-box check -C "$CONF_DIR" 2>&1); then return 0; fi
+        if [[ $out != *FATAL* ]]; then
+            warn "cannot read $CONF_DIR/config.json as $USER; skipping config pre-check"
+            return 0
+        fi
+    fi
+    printf '%s\n' "$out" >&2
+    return 1
+}
+
 wait_iface() {
     local deadline=$((SECONDS + 10))
     while ((SECONDS < deadline)); do
@@ -88,7 +104,7 @@ wait_iface() {
 start() {
     if is_up; then warn "already running"; check; return; fi
 
-    if ! sing-box check -C "$CONF_DIR" 2>&1; then
+    if ! check_config; then
         err "config is invalid, not starting"; return 1
     fi
 
@@ -139,7 +155,7 @@ case "${1:-toggle}" in
     s|status)        status ;;
     c|check)         check ;;
     l|log|logs)      journalctl -fu "$SVC" -o cat ;;
-    e|edit)          ${EDITOR:-nano} "$CONF_DIR/config.json" && sing-box check -C "$CONF_DIR" && ok "config ok" ;;
+    e|edit)          ${EDITOR:-nano} "$CONF_DIR/config.json" && check_config && ok "config ok" ;;
     h|help|-h|--help) usage ;;
     *) usage; exit 2 ;;
 esac

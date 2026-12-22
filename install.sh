@@ -14,7 +14,7 @@ install_nopasswd() {
     sudo visudo -cf "$tmp" >/dev/null
     sudo install -m 440 -o root -g root "$tmp" "$SUDOERS"
     rm -f "$tmp"
-    echo "installed $SUDOERS (no password for start/stop/restart sing-box)"
+    echo "installed $SUDOERS (no password for start/stop/restart/check sing-box)"
 }
 
 case "${1:-}" in

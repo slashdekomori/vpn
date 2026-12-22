@@ -39,14 +39,14 @@ Environment overrides: `VPN_SERVICE`, `VPN_CONF_DIR`, `VPN_IFACE`, `VPN_TIMEOUT`
 `./install.sh --nopasswd` does this for you. To do it by hand:
 
 ```bash
-echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl start sing-box, /usr/bin/systemctl stop sing-box, /usr/bin/systemctl restart sing-box" \
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl start sing-box, /usr/bin/systemctl stop sing-box, /usr/bin/systemctl restart sing-box, /usr/bin/sing-box check -C /etc/sing-box" \
   | sudo tee /etc/sudoers.d/sing-box
 sudo chmod 440 /etc/sudoers.d/sing-box
 sudo visudo -c                 # validate. If it fails: sudo rm /etc/sudoers.d/sing-box
 ```
 
-Check it: `sudo -n systemctl restart sing-box` should run without asking for a password.
+Check it: `sudo -n systemctl restart sing-box` and `sudo -n sing-box check -C /etc/sing-box` should run without asking for a password.
 
 Undo it: `sudo rm /etc/sudoers.d/sing-box`
 
-The rule only covers those three exact commands, so it doesn't give out broader root access.
+The rule only covers those exact commands, so it doesn't give out broader root access.
